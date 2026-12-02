@@ -1,0 +1,61 @@
+projects:
+  - name: Credito Proximidad
+    environments:
+      - name: Production
+        services:
+          - type: web
+            name: credito-proximidad-backend
+            runtime: docker
+            plan: free
+            repo: https://github.com/finanzas-g5-2620/credito-proximidad-backend
+            branch: main
+            region: ohio
+            dockerfilePath: ./Dockerfile
+            healthCheckPath: /api/v1/actuator/health
+            envVars:
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: credito-proximidad-db
+                  property: connectionString
+              - key: DB_USER
+                fromDatabase:
+                  name: credito-proximidad-db
+                  property: user
+              - key: DB_PASSWORD
+                fromDatabase:
+                  name: credito-proximidad-db
+                  property: password
+              - key: JWT_SECRET
+                generateValue: true
+              - key: DEMO_DATA_ENABLED
+                value: "true"
+              - key: DEMO_SCENARIOS_ENABLED
+                value: "true"
+              - key: DEMO_ACCOUNT_PASSWORD
+                generateValue: true
+              - key: FRONTEND_ORIGIN
+                value: https://credito-proximidad-frontend.onrender.com
+
+          - type: web
+            name: credito-proximidad-frontend
+            runtime: static
+            repo: https://github.com/finanzas-g5-2620/credito-proximidad-frontend
+            branch: main
+            buildCommand: npm ci && npm run build -- --configuration=production,render
+            staticPublishPath: ./dist/frontend/browser
+            envVars:
+              - key: NODE_VERSION
+                value: "24.15.0"
+            routes:
+              - type: rewrite
+                source: /*
+                destination: /index.html
+
+        databases:
+          - name: credito-proximidad-db
+            plan: free
+            region: ohio
+            postgresMajorVersion: "18"
+            databaseName: proximity_credit
+            user: proximity_credit
+            ipAllowList: []

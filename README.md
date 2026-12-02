@@ -36,6 +36,8 @@ docker compose --env-file .env.deploy -f docker-compose.yml -f docker-compose.de
 
 Serve the loopback frontend through a reverse proxy with HTTPS. See the [deployment guide](docs/deployment.md) for demo settings, clean startup, smoke checks and database backups.
 
+For Render, the root [`render.yaml`](render.yaml) Blueprint defines the frontend, backend and PostgreSQL database together. See the [Render deployment guide](docs/deployment.md#render) before syncing it.
+
 ## License
 
 [MIT](LICENSE).

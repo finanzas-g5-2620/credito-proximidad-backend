@@ -1,6 +1,7 @@
 package pe.upc.credito.infrastructure.web;
 
 import tools.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -21,6 +22,7 @@ import pe.upc.credito.infrastructure.security.ApiAuthenticationEntryPoint;
 import pe.upc.credito.infrastructure.security.JwtAuthenticationFilter;
 import pe.upc.credito.infrastructure.security.TokenSessionService;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
@@ -79,11 +81,20 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${FRONTEND_ORIGIN:}") String frontendOrigin,
+            @Value("${RENDER_EXTERNAL_URL:}") String backendOrigin) {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(List.of(
+        List<String> allowedOrigins = new ArrayList<>(List.of(
                 "http://localhost:*",
                 "http://127.0.0.1:*"));
+        if (!frontendOrigin.isBlank()) {
+            allowedOrigins.add(frontendOrigin);
+        }
+        if (!backendOrigin.isBlank()) {
+            allowedOrigins.add(backendOrigin);
+        }
+        configuration.setAllowedOriginPatterns(allowedOrigins);
         configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Idempotency-Key"));
